@@ -26,8 +26,8 @@ def verify_bounds(pyramid):
         if pyramid[level].attrs["multiscales"][0]["datasets"][0]["crs"] == "EPSG:3857":
             xr.map_blocks(
                 verify_xy_bounds,
-                pyramid[level].ds,
-                template=pyramid[level].ds,
+                pyramid[level].dataset,
+                template=pyramid[level].dataset,
                 kwargs={"zoom": int(level)},
             ).compute()
         else:

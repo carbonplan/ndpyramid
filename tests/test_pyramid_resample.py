@@ -16,8 +16,8 @@ def test_resampled_pyramid(temperature, benchmark, resampling):
         )
     )
     verify_bounds(pyramid)
-    assert pyramid.ds.attrs["multiscales"]
-    assert len(pyramid.ds.attrs["multiscales"][0]["datasets"]) == levels
+    assert pyramid.dataset.attrs["multiscales"]
+    assert len(pyramid.dataset.attrs["multiscales"][0]["datasets"]) == levels
     assert pyramid.attrs["multiscales"][0]["datasets"][0]["crs"] == "EPSG:3857"
     assert pyramid["0"].attrs["multiscales"][0]["datasets"][0]["crs"] == "EPSG:3857"
     pyramid.to_zarr(MemoryStore(), zarr_format=2)
@@ -32,8 +32,8 @@ def test_resampled_pyramid_2D(temperature, method, benchmark):
         lambda: pyramid_resample(temperature, levels=levels, x="lon", y="lat", resampling=method)
     )
     verify_bounds(pyramid)
-    assert pyramid.ds.attrs["multiscales"]
-    assert len(pyramid.ds.attrs["multiscales"][0]["datasets"]) == levels
+    assert pyramid.dataset.attrs["multiscales"]
+    assert len(pyramid.dataset.attrs["multiscales"][0]["datasets"]) == levels
     assert pyramid.attrs["multiscales"][0]["datasets"][0]["crs"] == "EPSG:3857"
     assert pyramid["0"].attrs["multiscales"][0]["datasets"][0]["crs"] == "EPSG:3857"
     pyramid.to_zarr(MemoryStore(), zarr_format=2)
@@ -45,7 +45,7 @@ def test_reprojected_pyramid_clear_attrs(dataset_3d, benchmark):
         lambda: pyramid_resample(dataset_3d, levels=levels, x="x", y="y", clear_attrs=True)
     )
     verify_bounds(pyramid)
-    for _, da in pyramid["0"].ds.items():
+    for _, da in pyramid["0"].dataset.items():
         assert not da.attrs
     pyramid.to_zarr(MemoryStore(), zarr_format=2)
 
@@ -64,8 +64,8 @@ def test_resampled_pyramid_without_CF(dataset_3d, benchmark):
     levels = 2
     pyramid = benchmark(lambda: pyramid_resample(dataset_3d, levels=levels, x="x", y="y"))
     verify_bounds(pyramid)
-    assert pyramid.ds.attrs["multiscales"]
-    assert len(pyramid.ds.attrs["multiscales"][0]["datasets"]) == levels
+    assert pyramid.dataset.attrs["multiscales"]
+    assert len(pyramid.dataset.attrs["multiscales"][0]["datasets"]) == levels
     assert pyramid.attrs["multiscales"][0]["datasets"][0]["crs"] == "EPSG:3857"
     assert pyramid["0"].attrs["multiscales"][0]["datasets"][0]["crs"] == "EPSG:3857"
     pyramid.to_zarr(MemoryStore(), zarr_format=2)
@@ -93,5 +93,5 @@ def test_reprojected_resample_pyramid_values(dataset_3d, method, benchmark):
     # Needs to call .compute() before passing to odc-geo to avoid https://github.com/opendatacube/odc-geo/issues/147
     reprojected = pyramid_reproject(dataset_3d.compute(), levels=levels, resampling=method)
     resampled = pyramid_resample(dataset_3d, levels=levels, x="x", y="y", resampling=method)
-    xr.testing.assert_allclose(reprojected["0"].ds, resampled["0"].ds)
-    xr.testing.assert_allclose(reprojected["1"].ds, resampled["1"].ds)
+    xr.testing.assert_allclose(reprojected["0"].dataset, resampled["0"].dataset)
+    xr.testing.assert_allclose(reprojected["1"].dataset, resampled["1"].dataset)
