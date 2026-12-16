@@ -187,7 +187,7 @@ def add_metadata_and_zarr_encoding(
     # Map from level index to position in datasets list
     level_to_pos = {
         d["level"] if "level" in d else int(d["path"]): i
-        for i, d in enumerate(pyramid.ds.attrs["multiscales"][0]["datasets"])
+        for i, d in enumerate(pyramid.dataset.attrs["multiscales"][0]["datasets"])
     }
 
     for level in level_indices:
@@ -196,18 +196,18 @@ def add_metadata_and_zarr_encoding(
         pos = level_to_pos.get(level)
         if pos is None:
             # fallback: search by path string
-            for i, d in enumerate(pyramid.ds.attrs["multiscales"][0]["datasets"]):
+            for i, d in enumerate(pyramid.dataset.attrs["multiscales"][0]["datasets"]):
                 if d.get("path") == slevel:
                     pos = i
                     break
         if pos is None:
             continue  # skip if metadata missing (should not happen)
-        pyramid.ds.attrs["multiscales"][0]["datasets"][pos]["pixels_per_tile"] = pixels_per_tile
+        pyramid.dataset.attrs["multiscales"][0]["datasets"][pos]["pixels_per_tile"] = pixels_per_tile
         if projection:
-            pyramid.ds.attrs["multiscales"][0]["datasets"][pos]["crs"] = projection._crs
-        pyramid[slevel].ds = pyramid[slevel].ds.chunk(chunks)
-        pyramid[slevel].ds = set_zarr_encoding(
-            pyramid[slevel].ds,
+            pyramid.dataset.attrs["multiscales"][0]["datasets"][pos]["crs"] = projection._crs
+        pyramid[slevel].dataset = pyramid[slevel].dataset.chunk(chunks)
+        pyramid[slevel].dataset = set_zarr_encoding(
+            pyramid[slevel].dataset,
             codec_config={"id": "zlib", "level": 1},
             float_dtype="float32",
             int_dtype="int32",
@@ -216,5 +216,5 @@ def add_metadata_and_zarr_encoding(
         )
 
     # set global metadata
-    pyramid.ds.attrs.update({"title": "multiscale data pyramid", "version": __version__})
+    pyramid.dataset.attrs.update({"title": "multiscale data pyramid", "version": __version__})
     return pyramid

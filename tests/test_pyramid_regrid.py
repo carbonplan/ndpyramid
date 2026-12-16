@@ -22,7 +22,7 @@ def test_regridded_pyramid(temperature, regridder_apply_kws, benchmark):
         )
     )
     verify_bounds(pyramid)
-    assert pyramid.ds.attrs["multiscales"]
+    assert pyramid.dataset.attrs["multiscales"]
     assert pyramid.attrs["multiscales"][0]["datasets"][0]["crs"] == "EPSG:3857"
     assert pyramid["0"].attrs["multiscales"][0]["datasets"][0]["crs"] == "EPSG:3857"
     expected_attrs = (
@@ -30,8 +30,8 @@ def test_regridded_pyramid(temperature, regridder_apply_kws, benchmark):
         if not regridder_apply_kws or regridder_apply_kws.get("keep_attrs")
         else {}
     )
-    assert pyramid["0"].ds.air.attrs == expected_attrs
-    assert pyramid["1"].ds.air.attrs == expected_attrs
+    assert pyramid["0"].dataset.air.attrs == expected_attrs
+    assert pyramid["1"].dataset.air.attrs == expected_attrs
     pyramid.to_zarr(MemoryStore(), zarr_format=2)
 
 
@@ -47,8 +47,8 @@ def test_regridded_pyramid_with_weights(temperature, benchmark):
         )
     )
     verify_bounds(pyramid)
-    assert pyramid.ds.attrs["multiscales"]
-    assert len(pyramid.ds.attrs["multiscales"][0]["datasets"]) == levels
+    assert pyramid.dataset.attrs["multiscales"]
+    assert len(pyramid.dataset.attrs["multiscales"][0]["datasets"]) == levels
     pyramid.to_zarr(MemoryStore(), zarr_format=2)
 
 
@@ -71,10 +71,10 @@ def test_generate_weights_pyramid(temperature, levels, method, benchmark):
     weights_pyramid = benchmark(
         lambda: generate_weights_pyramid(temperature.isel(time=0), levels, method=method)
     )
-    assert weights_pyramid.ds.attrs["levels"] == levels
-    assert weights_pyramid.ds.attrs["regrid_method"] == method
-    assert set(weights_pyramid["0"].ds.data_vars) == {"S", "col", "row"}
-    assert "n_in" in weights_pyramid["0"].ds.attrs and "n_out" in weights_pyramid["0"].ds.attrs
+    assert weights_pyramid.dataset.attrs["levels"] == levels
+    assert weights_pyramid.dataset.attrs["regrid_method"] == method
+    assert set(weights_pyramid["0"].dataset.data_vars) == {"S", "col", "row"}
+    assert "n_in" in weights_pyramid["0"].dataset.attrs and "n_out" in weights_pyramid["0"].dataset.attrs
 
 
 def test_regridded_pyramid_sparse_levels(temperature):
@@ -84,10 +84,10 @@ def test_regridded_pyramid_sparse_levels(temperature):
     pyramid = pyramid_regrid(ds, level_list=sparse_levels, parallel_weights=False)
     # DataTree keys exclude root
     assert set(pyramid.keys()) == {"1", "3"}
-    datasets_meta = pyramid.ds.attrs["multiscales"][0]["datasets"]
+    datasets_meta = pyramid.dataset.attrs["multiscales"][0]["datasets"]
     assert [d["level"] for d in datasets_meta] == sparse_levels
     # verify dimension sizes scale as expected
     pixels_per_tile = datasets_meta[0]["pixels_per_tile"]
     for lvl in sparse_levels:
-        assert pyramid[str(lvl)].ds.dims["x"] == pixels_per_tile * 2**lvl
-        assert pyramid[str(lvl)].ds.dims["y"] == pixels_per_tile * 2**lvl
+        assert pyramid[str(lvl)].dataset.dims["x"] == pixels_per_tile * 2**lvl
+        assert pyramid[str(lvl)].dataset.dims["y"] == pixels_per_tile * 2**lvl
